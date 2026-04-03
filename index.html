@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iPhone Perfect Center</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #0071e3;
+            --success: #34c759;
+            --bg: #000000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, system-ui, sans-serif; }
+
+        body {
+            background: var(--bg);
+            color: white;
+            overflow: hidden;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* --- ЕКРАН 1 --- */
+        #screen-1 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.6s ease-in-out;
+        }
+
+        .carousel {
+            width: 100%;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: visible; /* Щоб бачити вилітаючий телефон */
+        }
+
+        .track {
+            display: flex;
+            gap: 30px;
+            padding-left: 50%; /* Початкова точка */
+            transform: translateX(0);
+            will-change: transform;
+        }
+
+        .iphone-card {
+            min-width: 180px;
+            height: 340px;
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: blur(0px);
+            opacity: 1;
+            display: flex;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .iphone-card img {
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* Стан фокусу на переможця */
+        .iphone-card.winner {
+            transform: scale(1.25) translateY(-20px);
+            z-index: 100;
+            filter: drop-shadow(0 0 30px rgba(52, 199, 89, 0.6));
+        }
+
+        .iphone-card.winner::after {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border: 4px solid var(--success);
+            border-radius: 35px;
+            animation: pulse 2s infinite;
+        }
+
+        /* Блюр всіх інших */
+        .track.blurred .iphone-card:not(.winner) {
+            filter: blur(8px);
+            opacity: 0.3;
+            transform: scale(0.85);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(52, 199, 89, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); }
+        }
+
+        #ok-btn {
+            margin-top: 50px;
+            padding: 18px 80px;
+            background: var(--success);
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+
+        #ok-btn.show { opacity: 1; transform: translateY(0); }
+
+        /* --- ЕКРАН 2 --- */
+        #screen-2 {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .big-img { height: 35vh; margin: 20px 0; }
+        
+        .selector-group { width: 100%; max-width: 320px; margin-bottom: 20px; }
+        
+        select {
+            width: 100%;
+            padding: 15px;
+            background: #1c1c1e;
+            color: white;
+            border: 1px solid #3a3a3c;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+
+        .btn-final {
+            width: 100%;
+            max-width: 320px;
+            padding: 20px;
+            background: var(--primary);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: auto;
+            margin-bottom: 30px;
+        }
+
+        /* --- УСПІХ --- */
+        .done-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-1">
+        <div class="carousel">
+            <div class="track" id="track">
+                <div class="iphone-card"><img src="https://i.ibb.co/hJgt8vsF/Chat-GPT-Image-Apr-3-2026-03-12-34-PM.png"></div>
+                <div class="iphone-card"><img src="https://i.ibb.co/6cC5tK4M/Chat-GPT-Image-Apr-3-2026-03-11-27-PM.png"></div>
+                <div class="iphone-card" id="target-phone"><img src="https://i.ibb.co/W4nXpMj7/Chat-GPT-Image-Apr-3-2026-03-08-26-PM.png"></div>
+                <div class="iphone-card"><img src="https://i.ibb.co/kgWQ3ntP/Chat-GPT-Image-Apr-3-2026-03-08-19-PM.png"></div>
+                <div class="iphone-card"><img src="https://i.ibb.co/hJgt8vsF/Chat-GPT-Image-Apr-3-2026-03-12-34-PM.png"></div>
+            </div>
+        </div>
+        <button id="ok-btn">OK</button>
+    </div>
+
+    <div id="screen-2">
+        <img class="big-img" src="https://i.ibb.co/W4nXpMj7/Chat-GPT-Image-Apr-3-2026-03-08-26-PM.png">
+        
+        <div class="selector-group">
+            <label>Storage</label>
+            <select>
+                <option>128GB</option>
+                <option>256GB</option>
+                <option>512GB</option>
+                <option>1TB</option>
+            </select>
+        </div>
+
+        <div class="selector-group">
+            <label>Color</label>
+            <select>
+                <option style="background: #8F8E8A;">Natural Titanium</option>
+                <option style="background: #242526;">Black Titanium</option>
+                <option style="background: #F2F3F5; color: black;">White Titanium</option>
+                <option style="background: #3C4B66;">Blue Titanium</option>
+            </select>
+        </div>
+
+        <button class="btn-final" id="final-btn">Get Insights</button>
+    </div>
+
+    <div class="done-overlay" id="done-overlay">
+        <div style="font-size: 100px; color: var(--success);">✔</div>
+        <h2>Done!</h2>
+    </div>
+
+    <script>
+        const track = document.getElementById('track');
+        const target = document.getElementById('target-phone');
+        const okBtn = document.getElementById('ok-btn');
+        const screen2 = document.getElementById('screen-2');
+
+        // Анімація прокрутки через JS для контролю позиції
+        let pos = 0;
+        const speed = 2; 
+        let animationActive = true;
+
+        function animate() {
+            if (!animationActive) return;
+            pos -= speed;
+            if (pos < -800) pos = 0; // Зациклення
+            track.style.transform = `translateX(${pos}px)`;
+            requestAnimationFrame(animate);
+        }
+
+        // Запуск
+        animate();
+
+        // Через 3 секунди - зупинка і центрування
+        setTimeout(() => {
+            animationActive = false;
+            
+            // Розрахунок центру
+            const trackRect = track.getBoundingClientRect();
+            const targetRect = target.getBoundingClientRect();
+            const screenCenter = window.innerWidth / 2;
+            const targetCenter = targetRect.left + (targetRect.width / 2);
+            
+            // Скільки треба додати/відняти до поточного pos, щоб центр target збігся з центром екрана
+            const diff = screenCenter - targetCenter;
+            const finalPos = pos + diff;
+
+            // Застосовуємо фінальну позицію та ефекти
+            track.style.transition = "transform 1.2s cubic-bezier(0.2, 1, 0.3, 1)";
+            track.style.transform = `translateX(${finalPos}px)`;
+            
+            setTimeout(() => {
+                track.classList.add('blurred');
+                target.classList.add('winner');
+                
+                // Конфеті
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+
+                okBtn.classList.add('show');
+            }, 800);
+        }, 3000);
+
+        // Перехід на екран 2
+        okBtn.onclick = () => {
+            document.getElementById('screen-1').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('screen-1').style.display = 'none';
+                screen2.style.display = 'flex';
+            }, 600);
+        };
+
+        // Фінал
+        document.getElementById('final-btn').onclick = () => {
+            confetti({ particleCount: 200, spread: 100 });
+            document.getElementById('done-overlay').style.display = 'flex';
+        };
+    </script>
+</body>
+</html>
